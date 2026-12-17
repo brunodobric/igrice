@@ -1,5 +1,5 @@
 /* Service Worker za PWA – Igrice */
-const CACHE_NAME = 'igrice-v8';
+const CACHE_NAME = 'igrice-v9';
 const ASSETS = [
   './',
   './index.html',

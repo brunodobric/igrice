@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- Zabranjen zoom na mobitelu -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Igrice</title>
 
   <!-- PWA manifest -->
@@ -1316,14 +1316,25 @@ window.addEventListener('resize', fitLayout);
 // iOS pri okretanju javi 'resize' prije nego se prikaz stvarno promijeni, pa bi
 // ploče ostale krive veličine. Zato pratimo stvarnu veličinu prostora za igru
 // i nakon svake promjene ponovno pošaljemo 'resize' svim igrama.
+//
+// Safari na iPhoneu pri okretanju zna ostaviti stranicu pomaknutu (scrollY ≠ 0) ili
+// zumiranu, iako se ništa ne scrolla jer je body position: fixed. Tada se ploča
+// crta na jednom mjestu, a dodiri se računaju s pomakom, pa na gustoj ploči
+// (Neboderi) dodir pogodi susjedno polje ili rub s brojem. Stranica se nikad ne
+// smije pomaknuti, pa je nakon svake promjene veličine vraćamo na (0, 0).
+function resetViewport() {
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+}
 let refitQueued = false;
 function queueRefit() {
   if (refitQueued) return;
   refitQueued = true;
-  requestAnimationFrame(() => { refitQueued = false; window.dispatchEvent(new Event('resize')); });
+  requestAnimationFrame(() => { refitQueued = false; resetViewport(); window.dispatchEvent(new Event('resize')); });
 }
 if (window.ResizeObserver) new ResizeObserver(queueRefit).observe(document.getElementById('stage'));
 window.addEventListener('orientationchange', () => { queueRefit(); setTimeout(queueRefit, 350); });
+window.addEventListener('scroll', resetViewport, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', queueRefit);
 
 /* ======================================================================
    TANGO
